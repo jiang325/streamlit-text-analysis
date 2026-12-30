@@ -129,7 +129,7 @@ def build_top20_xlsx(top20) -> bytes:
 
 
 # ---------------------------
-# 图表展示
+# 图表绘制（共 8 种：词云图 / 条形图 / 折线图 / 饼图 / 散点图 / 雷达图 / 箱线图 / 漏斗图）
 # ---------------------------
 # 图表库脚本本地化：把 render_embed 引用的 pyecharts CDN 脚本替换为仓库内
 # static/ 目录下的本地副本并内联进 iframe，CDN 波动时图表也不再空白。
@@ -174,6 +174,8 @@ def show_pyecharts(chart):
 
 
 def create_wordcloud(top_words, selected=None):
+    """绘制【词云图】：把前 N 个高频词以菱形词云排布，词频越高字号越大，
+    直观呈现文本的核心主题词；选中词后置改写为红色加粗高亮。"""
     chart = WordCloud()
     chart.width = "100%"
     chart.height = "550px"
@@ -199,6 +201,8 @@ def create_wordcloud(top_words, selected=None):
 
 
 def create_bar(top_words, selected=None):
+    """绘制【条形图】：x 轴为高频词（按排名倒序），y 轴为出现次数，
+    每个词对应一根竖直柱条，便于逐词比较词频大小；选中词的柱条变为红色。"""
     words = [item[0] for item in top_words][::-1]
     counts = [item[1] for item in top_words][::-1]
 
@@ -224,6 +228,9 @@ def create_bar(top_words, selected=None):
 
 
 def create_line(top_words, selected=None):
+    """绘制【折线图】：x 轴为按排名排列的高频词，y 轴为出现次数，
+    平滑曲线连接各词频点，展现词频随排名递减的趋势；
+    选中词显示为红色大圆点，并在点上方标注数值。"""
     words = [item[0] for item in top_words]
     counts = [item[1] for item in top_words]
 
@@ -267,6 +274,8 @@ def create_line(top_words, selected=None):
 
 
 def create_pie(top_words, selected=None):
+    """绘制【饼图】（环形）：取前 10 个高频词，每个扇区面积代表该词
+    词频占前 10 总量的比例；选中扇区变红、向外弹出并加粗标签。"""
     data = top_words[:10]
 
     chart = Pie()
@@ -313,6 +322,9 @@ def create_pie(top_words, selected=None):
 
 
 def create_scatter(top_words, selected=None):
+    """绘制【散点图】：x 轴为词语排名（1~N），y 轴为出现次数，
+    每个散点代表一个高频词；悬停显示「第N名 · 词语：X次」，
+    选中词显示为红色放大的散点。"""
     x_data = list(range(1, len(top_words) + 1))
     words = [item[0] for item in top_words]
     counts = [item[1] for item in top_words]
@@ -363,6 +375,8 @@ def create_scatter(top_words, selected=None):
 
 
 def create_radar(top_words, selected=None):
+    """绘制【雷达图】：取前 8 个高频词作为 8 个维度，多边形顶点
+    到中心的距离代表词频大小；选中词的维度标签红色加粗高亮。"""
     data = top_words[:8]
     max_count = max(item[1] for item in data) if data else 1
 
@@ -410,6 +424,10 @@ def create_radar(top_words, selected=None):
 
 
 def create_boxplot(words, selected=None):
+    """绘制【箱线图】：对全部不同词的出现频次做五数概括
+    （最小值 / 下四分位数 / 中位数 / 上四分位数 / 最大值），
+    展示词频的整体分布形态；选中词时在其词频处画红色虚线标记，
+    指示该词在整体分布中的位置。"""
     counter = Counter(words)
     frequencies = list(counter.values())
 
@@ -452,6 +470,8 @@ def create_boxplot(words, selected=None):
 
 
 def create_funnel(top_words, selected=None):
+    """绘制【漏斗图】：取前 10 个高频词按词频从大到小排列成漏斗，
+    每层宽度代表词频大小；选中层变为红色并加深色描边、标签加大。"""
     data = top_words[:10]
 
     chart = Funnel()
